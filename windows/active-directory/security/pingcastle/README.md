@@ -1,24 +1,39 @@
-# Audit Active Directory avec PingCastle
+# Audit et durcissement Active Directory avec PingCastle
 
 ## Présentation
 
 PingCastle est un outil d’audit de sécurité dédié aux environnements Active Directory.
 
-Il permet d’analyser rapidement la configuration d’un domaine afin d’identifier des faiblesses de sécurité, de mauvaises pratiques ou des éléments susceptibles d’augmenter la surface d’attaque.
+Il permet d’analyser la configuration d’un domaine afin d’identifier des faiblesses de sécurité, de mauvaises pratiques ou des éléments susceptibles d’augmenter la surface d’attaque.
 
-L’outil génère notamment un rapport détaillé permettant de prioriser les risques et d’orienter les actions de remédiation.
+L’outil génère notamment un rapport détaillé permettant de prioriser les risques, d’orienter les actions de remédiation et de suivre l'évolution de la posture de sécurité.
 
-## Contexte 
+## Contexte
 
-J’ai eu l’occasion d’utiliser PingCastle il y a plusieurs années dans le cadre d’environnements Active Directory.
+J’ai eu l’occasion d’utiliser PingCastle dans le cadre de précédentes expériences professionnelles sur des environnements Active Directory.
 
-Les rapports et captures issus de ces audits ne sont plus disponibles. Cette fiche n’a donc pas pour objectif de reproduire un audit précis effectué à l’époque.
+Les rapports et captures issus de ces audits professionnels ne sont plus disponibles.
 
-Elle présente plutôt la méthodologie générale d’utilisation de PingCastle, les principaux éléments analysés par l’outil ainsi que les notions de sécurité associées, à partir de mon expérience passée et d’une remise à jour de mes connaissances.
+Afin de consolider et d'actualiser mes connaissances, j’ai réalisé un nouveau projet sur mon laboratoire personnel, consacré à l’audit et au durcissement d’un domaine Active Directory.
+
+Ce projet s’appuie sur :
+
+- l'utilisation de PingCastle ;
+- les recommandations de sécurité de l'ANSSI ;
+- l'administration Active Directory ;
+- la configuration des stratégies de sécurité ;
+- la mise en œuvre de mesures de remédiation ;
+- la vérification des configurations avec PowerShell ;
+- le suivi des résultats d'audit.
+
+L’objectif est de reproduire une démarche structurée d’amélioration de la sécurité d’une infrastructure Active Directory, depuis l’identification des risques jusqu’à la validation des corrections.
+
+---
 
 ## Objectifs d'un audit PingCastle
 
 L’utilisation de PingCastle permet notamment de :
+
 - obtenir une vue globale du niveau de sécurité d’un domaine Active Directory ;
 - identifier les mauvaises pratiques de configuration ;
 - détecter certains comptes ou objets obsolètes ;
@@ -61,16 +76,17 @@ Analyse et remédiation
 
 ## Les principales catégories de risques
 
-PingCastle regroupe une partie de ses contrôles autour de quatre grandes catégories.
+PingCastle organise ses principaux indicateurs de risque autour de quatre catégories.
 
 ### Stale Objects
 
 Cette catégorie concerne principalement les objets Active Directory devenus anciens ou inutilisés.
 
 Quelques exemples :
+
 - anciens comptes utilisateurs ;
 - comptes ordinateurs n’étant plus utilisés ;
-- mots de passe de comptes n’ayant pas été modifiés depuis longtemps ;
+- comptes inactifs ;
 - objets qui auraient dû être supprimés ou désactivés.
 
 Ces éléments peuvent représenter un risque, notamment lorsqu’un ancien compte reste actif alors qu’il n’est plus nécessaire.
@@ -80,18 +96,17 @@ Ces éléments peuvent représenter un risque, notamment lorsqu’un ancien comp
 Cette catégorie concerne les comptes bénéficiant de privilèges élevés dans Active Directory.
 
 L’objectif est notamment d’identifier :
+
 - les comptes membres de groupes administratifs sensibles ;
 - une quantité trop importante de comptes privilégiés ;
 - de mauvaises pratiques autour des comptes administrateurs ;
 - des comptes privilégiés inutilisés ou insuffisamment protégés.
 
-Les comptes disposant de privilèges élevés constituent des cibles particulièrement sensibles.
-
-> ⚠️ La compromission d’un compte privilégié peut avoir un impact majeur sur l’ensemble du domaine.
+> ⚠️ La compromission d’un compte privilégié peut avoir un impact majeur sur l’ensemble du domaine, voire de la forêt Active Directory.
 
 ### Trusts
 
-Les relations d’approbation permettent à plusieurs domaines ou forêts Active Directory de communiquer et de partager certaines ressources.
+Les relations d’approbation permettent d'établir des relations de confiance entre plusieurs domaines ou forêts Active Directory.
 
 Une mauvaise configuration de ces relations peut introduire des chemins d’attaque supplémentaires.
 
@@ -102,92 +117,172 @@ L’audit permet donc d’obtenir davantage de visibilité sur les relations exi
 Cette catégorie regroupe différents problèmes de configuration ou comportements pouvant présenter un risque pour Active Directory.
 
 Il peut par exemple s’agir :
+
 - de paramètres de sécurité insuffisants ;
 - de protocoles ou mécanismes anciens ;
 - de mauvaises pratiques de configuration ;
 - de paramètres Active Directory trop permissifs.
 
-## Analyse du rapport 
+---
+
+## Analyse du rapport
 
 Le rapport PingCastle ne doit pas être considéré uniquement comme un score à faire diminuer.
 
-### Lecture d'une alerte
+Chaque alerte doit être replacée dans le contexte de l’environnement.
 
 | Question | Objectif |
 |---|---|
 | Quel objet est concerné ? | Identifier précisément la ressource |
 | Pourquoi est-ce un risque ? | Comprendre le mécanisme de sécurité |
-| Est-ce nécessaire ? | Vérifier le besoin métier ou technique |
+| Quelle est sa criticité ? | Prioriser les actions |
+| Cette configuration est-elle nécessaire ? | Vérifier le besoin métier ou technique |
 | Quel est l’impact d’une correction ? | Éviter une régression |
 | Quelle remédiation appliquer ? | Corriger de manière adaptée |
+| Comment valider la correction ? | Vérifier son efficacité |
 
-Chaque alerte doit être replacée dans le contexte de l’environnement.
+Certaines configurations signalées peuvent être justifiées par des contraintes techniques ou opérationnelles.
 
-Pour chaque risque identifié, il est important de déterminer :
-1. quel élément Active Directory est concerné ;
-2. pourquoi la configuration représente un risque ;
-3. si cette configuration est réellement nécessaire ;
-4. quel serait l’impact d’une modification ;
-5. quelle action corrective peut être appliquée.
-
-Certaines alertes peuvent être pertinentes dans un environnement et acceptables dans un autre.
-
-L’objectif est donc d’utiliser PingCastle comme un outil d’aide à l’analyse et non comme un simple scanner automatique.
+L’objectif est donc d’utiliser PingCastle comme un outil d’aide à l’analyse et à la décision, et non comme un simple scanner automatique.
 
 ## Cycle d'audit et de remédiation
 
-Une démarche d’audit peut suivre le cycle suivant :
+La méthodologie suivie dans ce projet repose sur un cycle d'amélioration continue :
+
 ```text
 Audit initial
     ↓
 Analyse des résultats
     ↓
-Priorisation des risques
+Identification et priorisation des risques
+    ↓
+Étude des mesures de remédiation
     ↓
 Correction des configurations
+    ↓
+Validation technique
+    ↓
+Validation fonctionnelle
     ↓
 Nouvel audit
     ↓
 Comparaison des résultats
     ↓
-Suivi dans le temps
+Suivi des risques résiduels
 ```
 
-Cette approche permet de vérifier que les actions appliquées ont réellement amélioré la sécurité de l’environnement.
+Cette démarche permet de vérifier les modifications apportées, d'évaluer leur efficacité et de limiter les risques de régression.
 
-Elle permet également de suivre l’évolution du domaine dans le temps.
+---
 
-## Points importants à retenir
+## 🧪 Mise en pratique en laboratoire
 
-PingCastle permet d’obtenir rapidement une vue d’ensemble de la posture de sécurité d’un environnement Active Directory.
+Un audit PingCastle a été réalisé sur mon environnement Active Directory personnel afin d'identifier les configurations nécessitant un renforcement.
 
-Cependant, l’intérêt principal de l’outil ne réside pas uniquement dans la génération du rapport.
+Les mesures de remédiation sont documentées individuellement afin de présenter :
 
-Il permet surtout de faciliter une démarche composée de plusieurs étapes :
-```text
-détection → analyse → compréhension du risque → remédiation → validation
-```
+- le constat initial ;
+- le risque associé ;
+- la configuration appliquée ;
+- les commandes PowerShell de vérification ;
+- les résultats observés ;
+- les tests complémentaires à réaliser ;
+- les références techniques et recommandations associées.
 
-L’analyse des résultats nécessite donc de connaître les mécanismes Active Directory associés afin de déterminer les corrections adaptées sans perturber le fonctionnement de l’infrastructure.
+### Mesures de remédiation
 
-## Compétences associées
+| Remédiation | Objectif | Documentation |
+|---|---|---|
+| Politique de mots de passe | Renforcer la politique de sécurité du domaine | [Voir la fiche](./remediation/01-password-policy.md) |
+| PSO administrateurs | Appliquer une politique spécifique aux comptes privilégiés | [Voir la fiche](./remediation/02-admin-pso.md) |
+| Corbeille Active Directory | Améliorer la capacité de récupération des objets supprimés | [Voir la fiche](./remediation/03-ad-recycle-bin.md) |
+| Protection des OU | Réduire les risques de suppression accidentelle | [Voir la fiche](./remediation/04-ou-deletion-protection.md) |
+| Schema Admins | Limiter les privilèges permanents | [Voir la fiche](./remediation/05-schema-admins.md) |
+| Délégation Kerberos | Protéger les comptes administrateurs contre la délégation | [Voir la fiche](./remediation/06-admin-delegation.md) |
+| Protected Users | Renforcer la protection des comptes privilégiés | [Voir la fiche](./remediation/07-protected-users.md) |
 
-Cette utilisation de PingCastle mobilise notamment des connaissances autour de :
-- Active Directory ;
-- sécurité des comptes et groupes ;
-- comptes privilégiés ;
-- principe du moindre privilège ;
-- relations d’approbation ;
-- politiques de sécurité ;
-- analyse de risques ;
-- durcissement Active Directory ;
-- remédiation de configurations ;
-- administration Windows Server.
+### Premiers résultats
 
-## Limites de cette fiche
+À la suite du renforcement de la politique de mots de passe du domaine, un audit intermédiaire a permis d'observer une première évolution du score de la catégorie Anomalies.
 
-Cette documentation repose sur une expérience antérieure avec PingCastle ainsi que sur une remise à jour des connaissances autour de l’outil.
+| Indicateur | Audit initial | Audit intermédiaire |
+|---|---:|---:|
+| Anomalies | 45 | 35 |
 
-Les captures d’écran et rapports issus de l’environnement utilisé à l’époque n’étant plus disponibles, aucun résultat réel provenant de cet environnement n’est présenté ici.
+Cette diminution de 10 points est cohérente avec la correction de la politique de longueur minimale des mots de passe.
 
-L’objectif est de documenter la démarche d’audit et les concepts de sécurité associés sans exposer d’informations provenant d’une infrastructure professionnelle.
+Elle constitue un résultat intermédiaire et non une évaluation finale de l'ensemble des mesures de durcissement.
+
+---
+
+## Points de vigilance
+
+L'application d'une mesure de durcissement doit tenir compte de son impact sur le fonctionnement de l'infrastructure.
+
+Il est notamment important de :
+
+- vérifier les dépendances techniques ;
+- identifier les comptes de service concernés ;
+- conserver un accès administratif de secours ;
+- tester les modifications avant leur généralisation ;
+- documenter les exceptions ;
+- prévoir les possibilités de retour arrière lorsque cela est possible ;
+- vérifier l'efficacité des corrections.
+
+Une diminution du score PingCastle ne garantit pas, à elle seule, la sécurité complète d'un environnement Active Directory.
+
+---
+
+## Compétences mobilisées
+
+### Administration systèmes
+
+- Administration Windows Server.
+- Administration Active Directory.
+- Gestion des comptes, groupes et unités d'organisation.
+- Configuration des GPO.
+- Fine-Grained Password Policies (FGPP).
+- Utilisation de PowerShell.
+
+### Cybersécurité
+
+- Audit de sécurité Active Directory.
+- Analyse et priorisation des risques.
+- Durcissement des configurations.
+- Principe du moindre privilège.
+- Sécurisation des comptes privilégiés.
+- Sécurité Kerberos.
+- Protection des objets Active Directory.
+- Résilience de l'annuaire.
+
+### Méthodologie
+
+- Analyse des rapports d'audit.
+- Identification des actions correctives.
+- Suivi des remédiations.
+- Validation technique.
+- Préparation des tests fonctionnels.
+- Documentation technique.
+- Suivi des indicateurs de risque.
+- Prise en compte des recommandations de sécurité.
+
+---
+
+## Limites du projet
+
+Les résultats et configurations présentés dans ce projet proviennent exclusivement de mon laboratoire personnel.
+
+Aucune donnée issue d'une infrastructure professionnelle n'est publiée.
+
+Les configurations mises en œuvre correspondent au contexte du laboratoire et ne doivent pas être appliquées directement en production sans analyse préalable.
+
+Certaines mesures nécessitent encore des tests fonctionnels ou un nouvel audit afin de confirmer leur efficacité.
+
+PingCastle constitue un outil d'aide à l'évaluation de la sécurité Active Directory. Son utilisation ne remplace pas une analyse de risques approfondie ni une démarche globale de sécurisation du système d'information.
+
+## Références
+
+- [PingCastle — Site officiel](https://www.pingcastle.com/)
+- [ANSSI — Points de contrôle Active Directory](https://cert.cyber.gouv.fr/uploads/guide-ad.html)
+- [ANSSI — Recommandations relatives à l'authentification multifacteur et aux mots de passe](https://messervices.cyber.gouv.fr/guides/recommandations-relatives-lauthentification-multifacteur-et-aux-mots-de-passe)
+- [Microsoft Learn — Active Directory Domain Services](https://learn.microsoft.com/fr-fr/windows-server/identity/ad-ds/)
