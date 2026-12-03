@@ -285,4 +285,3 @@ PingCastle constitue un outil d'aide à l'évaluation de la sécurité Active Di
 - [PingCastle — Site officiel](https://www.pingcastle.com/)
 - [ANSSI — Points de contrôle Active Directory](https://cert.cyber.gouv.fr/uploads/guide-ad.html)
 - [ANSSI — Recommandations relatives à l'authentification multifacteur et aux mots de passe](https://messervices.cyber.gouv.fr/guides/recommandations-relatives-lauthentification-multifacteur-et-aux-mots-de-passe)
-- [Microsoft Learn — Active Directory Domain Services](https://learn.microsoft.com/fr-fr/windows-server/identity/ad-ds/)
