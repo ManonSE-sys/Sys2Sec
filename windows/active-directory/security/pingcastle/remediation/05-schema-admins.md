@@ -18,7 +18,7 @@ Résultat observé : aucune sortie, le groupe est vide.
 
 ## Validation complémentaire
 
-Vérifier le maintien des accès administratifs nécessaires et relancer PingCastle. Gain attendu : 10 points dans la catégorie Privileged Accounts, sous réserve de validation.
+Vérifier le maintien des accès administratifs nécessaires et relancer PingCastle. Gain attendu : 10 points dans la catégorie Privileged Accounts.
 
 ## Référentiel
 
